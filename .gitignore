@@ -1,0 +1,12 @@
+.idea/
+*.iml
+out/
+target/
+*.class
+*.log
+*.ser
+*.txt
+*.enc
+.DS_Store
+config.properties
+
