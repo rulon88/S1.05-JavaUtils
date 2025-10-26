@@ -1,10 +1,8 @@
-# 🧩 S1.05 - Java Utils
+# S1.05 - Java Utils (WishBox Project)
 
 📋 **Description**  
 This project contains a collection of Java utility exercises organized by levels.  
 All exercises must be executed from the **command line**, not only from the IDE.
-
-Each exercise includes a `readme.txt` file with the necessary commands to compile Java source files (`.java`) into bytecode (`.class`) and to run the programs.
 
 ---
 
@@ -18,52 +16,23 @@ Each exercise includes a `readme.txt` file with the necessary commands to compil
 
 ---
 
-🔹 **Level 1**
+🔹🧩 Implementation Summary
 
-📘 **Exercise 1 – Alphabetical Directory Listing**  
-Create a Java class that receives a directory path as a parameter and prints the directory contents in alphabetical order.
+ Level 1:
+- DirectoryListerService implemented for alphabetical listing.
+- DirectoryTreeListerService added for recursive structure visualization.
+- DirectoryTreeToFileService created to save directory tree to TXT.
+- TextFileReaderService implemented to safely read .txt files.
+- SerializerService handles object serialization/deserialization.
 
-📘 **Exercise 2 – Recursive Directory Tree Listing**  
-Enhance the previous class to list an entire directory tree recursively, showing:
-- Whether each item is a directory (D) or file (F)
-- Its last modified date
+Level 2:
+- ConfigurableDirectoryTreeToFileService implemented to use config.properties dynamically.
+- ConfigLoader reads configurable paths (data.directory, records.file, log.file).
 
-📘 **Exercise 3 – Save Output to TXT File**  
-Modify the previous exercise so that the result is saved to a `.txt` file instead of being printed to the console.
-
-📘 **Exercise 4 – Read and Display TXT File**  
-Add functionality to read any `.txt` file and display its contents on the console.
-
-📘 **Exercise 5 – Object Serialization**  
-Implement functionality to serialize a Java object into a `.ser` file, and then deserialize it back.
-
----
-
-🔹 **Level 2**
-
-📘 **Exercise 1 – Configuration File**  
-Take Exercise 3 from Level 1 and externalize all parameters using a configuration file.
-
-You may use a Java `.properties` file or the Apache Commons Configuration library.  
-The configuration must include:
-- The directory to read
-- The name and path of the output `.txt` file
-
----
-
-🔹 **Level 3**
-
-📘 **Exercise 1 – Encrypt and Decrypt Files**  
-Create a utility to **encrypt and decrypt output files** from previous exercises using the AES algorithm in either:
-- ECB mode
-- CBC mode
-
-Use `PKCS5Padding` as padding.  
-You may use either:
-- `javax.crypto` (standard Java API)
-- `org.apache.commons.crypto` (Apache library)
-
----
+Level 3:
+- Encryptor updated to support AES encryption with ECB/CBC modes.
+- FileEncryptorService implemented to manage encryption/decryption processes.
+- Integration completed in WishService (options 8 and 9 of Main menu).
 
 🛠️ **Technologies Used**
 - Java 21
@@ -75,7 +44,6 @@ You may use either:
 
 ---
 
-⚙️ **Installation & Execution**
 
 📋 **Requirements**  
 To run this project you need:
@@ -96,12 +64,7 @@ To run this project you need:
 From the command line (root folder):
 ```bash
 S105-JavaUtils-runner.bat
-```  
-Or from your IDE:
-- Navigate to the main classes.
-- Right-click and select **Run**.
-
----
+```
 
 🌐 **Deployment**  
 This project is designed for **local development and testing**.  
@@ -115,8 +78,8 @@ Source code available on GitHub:
 
 ---
 
-✅ **Author Notes**  
-These exercises help consolidate understanding of Java utilities, file management, and configuration.  
-Fork it, test it, and extend it as you wish!
+🧾 **Delivery Information**
 
-**Happy coding! 🚀**
+-  Completed up to: **Level 3 (AES Encryption)**
+- Developed by: **Emiliano Negro**
+- Reviewed by: **Carlos**

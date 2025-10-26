@@ -7,8 +7,10 @@ import wishbox.utils.Encryptor;
 
 import javax.crypto.SecretKey;
 import java.io.File;
-import java.util.*;
-import java.util.Comparator;
+import java.util.Scanner;
+import wishbox.service.TextFileReaderService;
+import wishbox.service.ConfigurableDirectoryTreeToFileService;
+import wishbox.service.FileEncryptorService;
 
 public class WishService {
     private final ConfigLoader config;
@@ -23,11 +25,6 @@ public class WishService {
     }
 
     public void createWishList() {
-        System.out.println("""
-                Hi there 🌷 Let's create your personal wish list.
-                For inspiration:
-                 → "Meeting under the stars at the Mallorca Observatory, where total darkness reveals your light."
-                """);
 
         System.out.print("Give your list a name: ");
         String listName = sc.nextLine().trim().replace(" ", "_");
@@ -52,26 +49,24 @@ public class WishService {
 
     public void viewWishLists() {
         System.out.println(" Lists in your vault (" + dataDir.getPath() + "):");
-        File[] files = dataDir.listFiles((dir, name) -> name.endsWith(".txt"));
-        if (files == null || files.length == 0) {
-            System.out.println("(empty)");
-            pauseReturnToMenu();
-            return;
-        }
-        Arrays.sort(files, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
-        for (File f : files) System.out.println(" - " + f.getName());
+        DirectoryListerService.listDirectory(dataDir.getPath());
         pauseReturnToMenu();
+    }
+
+    public void viewWishListsInline() {
+        System.out.println(" Lists in your vault (" + dataDir.getPath() + "):");
+        DirectoryListerService.listDirectory(dataDir.getPath());
     }
 
     public void readWishList() {
         System.out.println("\n Available wish lists:");
-        viewWishLists();
+        viewWishListsInline();
         System.out.print("\nEnter list name to read (without extension): ");
         String name = sc.nextLine().trim();
         if (!name.endsWith(".txt")) name += ".txt";
         File file = new File(dataDir, name);
         if (!fileExists(file)) return;
-        FileService.readTxtFile(file.getPath());
+        TextFileReaderService.readTxtFile(file.getPath());
         pauseReturnToMenu();
     }
 
@@ -89,15 +84,19 @@ public class WishService {
 
     public void printDirectoryTree() {
         System.out.println("\nDirectory tree of your vault:\n");
-        FileService.printTree(dataDir);
+        DirectoryTreeListerService.listTree(dataDir.getPath());
         System.out.println("\nEnd of tree.\n");
         pauseReturnToMenu();
     }
 
     public void saveDirectoryTreeToTxt() {
         String outPath = config.get("log.file");
-        FileService.saveTreeToTxt(dataDir, outPath);
-        System.out.println(" Tree saved to: " + outPath);
+        DirectoryTreeToFileService.saveTreeToTxt(dataDir.getPath(), outPath);
+        pauseReturnToMenu();
+    }
+
+    public void saveTreeFromConfig() {
+        ConfigurableDirectoryTreeToFileService.saveFromConfig(config);
         pauseReturnToMenu();
     }
 
@@ -117,28 +116,23 @@ public class WishService {
         System.out.println("2) Decrypt a file");
         System.out.print("Choose an option: ");
         int option = Integer.parseInt(sc.nextLine());
-        System.out.print("Enter file name (without extension): ");
-        String name = sc.nextLine().trim();
 
         switch (option) {
-            case 1 -> encryptFile(name);
-            case 2 -> decryptFile(name);
+            case 1 -> FileEncryptorService.processFile(true, dataDir);
+            case 2 -> FileEncryptorService.processFile(false, dataDir);
             default -> System.out.println("Invalid option.");
         }
         pauseReturnToMenu();
     }
 
-    private void encryptFile(String name) {
-        File input = new File(dataDir, name + ".txt");
-        File output = new File(dataDir, name + ".enc");
-        processCrypto(input, output, true);
-    }
+// ------------------ MÉTODOS EN DESUSO ------------------
 
-    private void decryptFile(String name) {
-        File input = new File(dataDir, name + ".enc");
-        File output = new File(dataDir, name + "_dec.txt");
-        processCrypto(input, output, false);
-    }
+//    private void encryptFile(String name) { ... }
+//
+//    private void decryptFile(String name) { ... }
+//
+//    private void processCrypto(File input, File output, boolean encrypt) { ... }
+
 
     private void processCrypto(File input, File output, boolean encrypt) {
         if (!fileExists(input)) return;
@@ -147,10 +141,10 @@ public class WishService {
             String password = sc.nextLine().trim();
             SecretKey key = Encryptor.deriveKeyFromPassword(password);
             if (encrypt) {
-                Encryptor.encryptFile(input, output, key);
+                Encryptor.encryptFile(input, output, key, "ECB");
                 System.out.println("Encrypted: " + output.getName());
             } else {
-                Encryptor.decryptFile(input, output, key);
+                Encryptor.decryptFile(input, output, key, "ECB");
                 System.out.println("Decrypted: " + output.getName());
             }
         } catch (Exception e) {

@@ -16,30 +16,23 @@ public class Encryptor {
         return keyGen.generateKey();
     }
 
-    public static void encryptFile(File inputFile, File outputFile, SecretKey key) throws Exception {
-        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-        byte[] iv = new byte[IV_SIZE];
-        new SecureRandom().nextBytes(iv);
-        cipher.init(Cipher.ENCRYPT_MODE, key, new IvParameterSpec(iv));
-        byte[] inputBytes = readAllBytes(inputFile);
-        byte[] encryptedBytes = cipher.doFinal(inputBytes);
-        try (FileOutputStream out = new FileOutputStream(outputFile)) {
-            out.write(iv);
-            out.write(encryptedBytes);
+    public static void encryptFile(File inputFile, File outputFile, SecretKey key, String mode) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/" + mode + "/PKCS5Padding");
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        try (FileInputStream fis = new FileInputStream(inputFile);
+             FileOutputStream fos = new FileOutputStream(outputFile);
+             CipherOutputStream cos = new CipherOutputStream(fos, cipher)) {
+            fis.transferTo(cos);
         }
     }
 
-    public static void decryptFile(File inputFile, File outputFile, SecretKey key) throws Exception {
-        byte[] fileContent = readAllBytes(inputFile);
-        byte[] iv = new byte[IV_SIZE];
-        System.arraycopy(fileContent, 0, iv, 0, IV_SIZE);
-        byte[] encryptedData = new byte[fileContent.length - IV_SIZE];
-        System.arraycopy(fileContent, IV_SIZE, encryptedData, 0, encryptedData.length);
-        Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-        cipher.init(Cipher.DECRYPT_MODE, key, new IvParameterSpec(iv));
-        byte[] decryptedBytes = cipher.doFinal(encryptedData);
-        try (FileOutputStream out = new FileOutputStream(outputFile)) {
-            out.write(decryptedBytes);
+    public static void decryptFile(File inputFile, File outputFile, SecretKey key, String mode) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/" + mode + "/PKCS5Padding");
+        cipher.init(Cipher.DECRYPT_MODE, key);
+        try (FileInputStream fis = new FileInputStream(inputFile);
+             CipherInputStream cis = new CipherInputStream(fis, cipher);
+             FileOutputStream fos = new FileOutputStream(outputFile)) {
+            cis.transferTo(fos);
         }
     }
 

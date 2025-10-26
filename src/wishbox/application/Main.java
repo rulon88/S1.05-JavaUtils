@@ -20,8 +20,7 @@ public class Main {
             ConsoleUtils.clear();
             System.out.println("""
                     
-                     Welcome to WishBox 
-                    Your personal vault of dreams
+                           WishBox 
                     
                     1) Create a new wish list
                     2) View saved lists (list directory - L1.E1)
@@ -31,6 +30,7 @@ public class Main {
                     6) Save tree to TXT (L1.E3)
                     7) Serialize / Deserialize sample object (L1.E5)
                     8) Encrypt / Decrypt a wish list (Nivel 3)
+                    9) Save tree using config file (L2)
                     0) Exit
                     """);
             System.out.print("Choose an option: ");
@@ -46,7 +46,8 @@ public class Main {
                 case 6 -> wishService.saveDirectoryTreeToTxt();
                 case 7 -> wishService.serializeDemo();
                 case 8 -> wishService.encryptOrDecrypt();
-                case 0 -> System.out.println("🌙 Goodbye, your wishes are safe.");
+                case 9 -> wishService.saveTreeFromConfig();
+                case 0 -> System.out.println("🌙🌘");
                 default -> System.out.println(" Invalid option.");
             }
         } while (option != 0);
